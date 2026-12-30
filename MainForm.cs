@@ -79,6 +79,7 @@ namespace RezaVoiceMixer
         public MainForm()
         {
             Text = "Reza Voice Mixer";
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             ClientSize = new Size(1940, 900);
             MinimumSize = new Size(1940, 900);
             BackColor = Theme.Back;

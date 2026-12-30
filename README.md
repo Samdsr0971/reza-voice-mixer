@@ -3,9 +3,10 @@
 Your voice + game + music, all together in Discord voice chat.
 صدای خودت + بازی + آهنگ، همه با هم توی ویس دیسکورد.
 
-Version 1.1.0 wears the studio-console design created in Google
+Version 1.1.1 wears the studio-console design created in Google
 Stitch (rounded black-and-gold cards, grouped Hardware / Virtual /
-Master sections, cassette recorder with live counter, dB readouts).
+Master sections, cassette recorder with live counter, dB readouts) and carries its
+own black-and-gold fader icon on the app and the installer.
 
 A black-and-gold console mixer: five hardware input
 strips and three virtual strips (game/music loopback, soundboard file

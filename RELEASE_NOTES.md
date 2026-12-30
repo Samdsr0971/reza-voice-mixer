@@ -1,7 +1,13 @@
-## Reza Voice Mixer v1.1.0
+## Reza Voice Mixer v1.1.1
 
 Your voice + game + music, all together in Discord voice chat.
 صدای خودت + بازی + آهنگ، همه با هم توی ویس دیسکورد.
+
+New in v1.1.1: the app and the installer now carry their own
+black-and-gold fader icon. Everything else is the same one-file
+installer from v1.1.0.
+جدید در نسخه 1.1.1: برنامه و فایل نصبی حالا آیکون مشکی‌طلایی
+خودشون رو دارن. بقیه‌ش همون نصب‌کننده‌ی یک‌فایلی نسخه قبله.
 
 ### Download ONE file / فقط یک فایل دانلود کن
 
@@ -54,5 +60,10 @@ English by default — switch to Persian from the Language selector.
 - Real routing: lit A1–A5 / B1–B3 buttons per strip, 8 master buses with EQ, fader, meter, limiter
 - B2 = recorder mix (cassette record/play), B3 = alt mix or second cable
 - Preset save/load, settings remembered, single file, no .NET install needed
+
+Honest note: built and checked, but not yet tested on Reza's PC —
+first run there is the real test.
+راستش رو بگم: ساخته و بررسی شده، ولی هنوز روی کامپیوتر رضا تست
+نشده؛ اولین اجرا اونجا تست واقعیشه.
 
 Samdsr0971

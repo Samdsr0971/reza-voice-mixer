@@ -1,4 +1,4 @@
-name: Build and Publish Reza Voice Mixer v1.1.0
+name: Build and Publish Reza Voice Mixer v1.1.1
 
 on:
   push:
@@ -50,17 +50,17 @@ jobs:
             Write-Host "markers OK:" $file $bytes.Length
           }
 
-      - name: Publish Release v1.1.0
+      - name: Publish Release v1.1.1
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TITLE="Reza Voice Mixer v1.1.0 — یک فایل، همه‌چیز نصب می‌شه"
-          if gh release view v1.1.0 >/dev/null 2>&1; then
-            gh release edit v1.1.0 --title "$TITLE" --notes-file RELEASE_NOTES.md --latest
-            gh release upload v1.1.0 publish-setup/RezaMixerSetup.exe publish/RezaVoiceMixer.exe --clobber
+          TITLE="Reza Voice Mixer v1.1.1 — یک فایل، همه‌چیز نصب می‌شه"
+          if gh release view v1.1.1 >/dev/null 2>&1; then
+            gh release edit v1.1.1 --title "$TITLE" --notes-file RELEASE_NOTES.md --latest
+            gh release upload v1.1.1 publish-setup/RezaMixerSetup.exe publish/RezaVoiceMixer.exe --clobber
           else
-            gh release create v1.1.0 publish-setup/RezaMixerSetup.exe publish/RezaVoiceMixer.exe \
+            gh release create v1.1.1 publish-setup/RezaMixerSetup.exe publish/RezaVoiceMixer.exe \
               --title "$TITLE" --notes-file RELEASE_NOTES.md --latest
           fi
-          gh release view v1.1.0
+          gh release view v1.1.1

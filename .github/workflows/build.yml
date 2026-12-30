@@ -1,4 +1,4 @@
-name: Build and Publish Reza Voice Mixer v1.0.1
+name: Build and Publish Reza Voice Mixer v1.1.0
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Publish single-file EXE
+      - name: Publish mixer EXE (portable + embedded into setup)
         shell: pwsh
         run: |
           dotnet publish RezaVoiceMixer.csproj -c Release -r win-x64 --self-contained true `
@@ -26,28 +26,41 @@ jobs:
             -p:EnableCompressionInSingleFile=true `
             -o publish
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item publish/RezaVoiceMixer.exe setup/payload/RezaVoiceMixer.exe -Force
           Get-Item publish/RezaVoiceMixer.exe | Select-Object Name, Length
 
-      - name: Check the EXE carries the app name
+      - name: Publish one-file setup EXE (mixer + VB-CABLE inside)
         shell: pwsh
         run: |
-          $bytes = [IO.File]::ReadAllBytes("publish/RezaVoiceMixer.exe")
-          $text = [Text.Encoding]::Unicode.GetString($bytes)
-          if ($text -notmatch "Reza Voice Mixer") { throw "app name marker not found in EXE" }
-          if ($text -notmatch "Samdsr0971") { throw "credit marker not found in EXE" }
-          Write-Host "markers OK, size:" $bytes.Length
+          dotnet publish setup/RezaMixerSetup.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -o publish-setup
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item publish-setup/RezaMixerSetup.exe | Select-Object Name, Length
 
-      - name: Publish Release v1.0.1
+      - name: Check both EXEs carry the app name and credit
+        shell: pwsh
+        run: |
+          foreach ($file in @("publish/RezaVoiceMixer.exe", "publish-setup/RezaMixerSetup.exe")) {
+            $bytes = [IO.File]::ReadAllBytes($file)
+            $text = [Text.Encoding]::Unicode.GetString($bytes)
+            if ($text -notmatch "Reza Voice Mixer") { throw "app name marker not found in $file" }
+            if ($text -notmatch "Samdsr0971") { throw "credit marker not found in $file" }
+            Write-Host "markers OK:" $file $bytes.Length
+          }
+
+      - name: Publish Release v1.1.0
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TITLE="Reza Voice Mixer v1.0.1 — صدای خودت + بازی + آهنگ توی دیسکورد"
-          if gh release view v1.0.1 >/dev/null 2>&1; then
-            gh release edit v1.0.1 --title "$TITLE" --notes-file RELEASE_NOTES.md --latest
-            gh release upload v1.0.1 publish/RezaVoiceMixer.exe --clobber
+          TITLE="Reza Voice Mixer v1.1.0 — یک فایل، همه‌چیز نصب می‌شه"
+          if gh release view v1.1.0 >/dev/null 2>&1; then
+            gh release edit v1.1.0 --title "$TITLE" --notes-file RELEASE_NOTES.md --latest
+            gh release upload v1.1.0 publish-setup/RezaMixerSetup.exe publish/RezaVoiceMixer.exe --clobber
           else
-            gh release create v1.0.1 publish/RezaVoiceMixer.exe \
+            gh release create v1.1.0 publish-setup/RezaMixerSetup.exe publish/RezaVoiceMixer.exe \
               --title "$TITLE" --notes-file RELEASE_NOTES.md --latest
           fi
-          gh release view v1.0.1
+          gh release view v1.1.0

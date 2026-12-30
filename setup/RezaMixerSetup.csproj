@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>RezaMixerSetup</AssemblyName>
+    <RootNamespace>RezaMixerSetup</RootNamespace>
+    <Version>1.1.0</Version>
+    <AssemblyTitle>Reza Voice Mixer Setup</AssemblyTitle>
+    <Product>Reza Voice Mixer</Product>
+    <Company>Samdsr0971</Company>
+    <Description>One-file installer: Reza Voice Mixer + VB-CABLE driver</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <!-- The mixer itself, built from ../RezaVoiceMixer.csproj before this
+       project is published (see .github/workflows/build.yml). -->
+  <ItemGroup>
+    <EmbeddedResource Include="payload\RezaVoiceMixer.exe" LogicalName="RezaVoiceMixer.exe" />
+  </ItemGroup>
+
+  <!-- Official VB-CABLE package, embedded AS IS and unmodified.
+       VB-CABLE is donationware by VB-Audio (www.vb-cable.com).
+       At install time it is extracted and its own setup program is run. -->
+  <ItemGroup>
+    <EmbeddedResource Include="payload\VBCABLE_Driver_Pack45.zip" LogicalName="VBCABLE_Driver_Pack45.zip" />
+  </ItemGroup>
+
+</Project>

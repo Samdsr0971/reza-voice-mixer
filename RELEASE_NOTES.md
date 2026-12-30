@@ -1,10 +1,19 @@
-## Reza Voice Mixer v1.0.0
+## Reza Voice Mixer v1.0.1
 
 Your voice + game + music, all together in Discord voice chat.
 صدای خودت + بازی + آهنگ، همه با هم توی ویس دیسکورد.
 
-Black-and-gold console, Potato-style: 8 input strips, 8 master buses.
-کنسول مشکی‌طلایی به سبک Potato: هشت کانال ورودی، هشت خروجی اصلی.
+New in v1.0.1: the studio-console design made in Google Stitch —
+rounded black-and-gold cards, Hardware / Virtual / Master sections,
+cassette recorder with a live time counter, dB fader readouts and a
+scene footer. Same engine, same routing.
+جدید در نسخه ۱.۰.۱: ظاهر کنسول استودیویی طراحی‌شده با Google Stitch —
+کارت‌های مشکی‌طلایی، بخش‌های ورودی سخت‌افزاری/مجازی/خروجی اصلی،
+ضبط‌کننده کاستی با شمارنده زنده و نمایش dB روی فیدرها. موتور و
+مسیردهی همان قبلی است.
+
+Black-and-gold console: 8 input strips, 8 master buses.
+کنسول مشکی‌طلایی: هشت کانال ورودی، هشت خروجی اصلی.
 
 English by default — switch to Persian from the Language selector at the top.
 زبان پیش‌فرض انگلیسیه؛ از بالای برنامه می‌تونی فارسیش کنی و انتخابت ذخیره می‌شه.

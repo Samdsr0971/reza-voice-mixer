@@ -3,7 +3,11 @@
 Your voice + game + music, all together in Discord voice chat.
 صدای خودت + بازی + آهنگ، همه با هم توی ویس دیسکورد.
 
-A black-and-gold console mixer, Potato-style: five hardware input
+Version 1.0.1 wears the studio-console design created in Google
+Stitch (rounded black-and-gold cards, grouped Hardware / Virtual /
+Master sections, cassette recorder with live counter, dB readouts).
+
+A black-and-gold console mixer: five hardware input
 strips and three virtual strips (game/music loopback, soundboard file
 player, second loopback) routed to eight master buses — A1–A5 physical
 outputs and B1–B3 virtual (B1 = Discord via VB-CABLE, B2 = recorder

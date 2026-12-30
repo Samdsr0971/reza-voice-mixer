@@ -9,9 +9,11 @@ namespace RezaVoiceMixer
     // segmented level meter and a strip card with a coloured top edge.
     internal static class Theme
     {
-        public static readonly Color Back = Color.FromArgb(12, 12, 16);
-        public static readonly Color Card = Color.FromArgb(25, 25, 32);
-        public static readonly Color CardEdge = Color.FromArgb(58, 58, 68);
+        public static readonly Color Back = Color.FromArgb(10, 10, 13);
+        public static readonly Color Panel = Color.FromArgb(18, 18, 23);
+        public static readonly Color Card = Color.FromArgb(26, 26, 33);
+        public static readonly Color CardTop = Color.FromArgb(34, 34, 43);
+        public static readonly Color CardEdge = Color.FromArgb(64, 58, 42);
         public static readonly Color Gold = Color.FromArgb(242, 201, 76);
         public static readonly Color GoldDim = Color.FromArgb(138, 109, 31);
         public static readonly Color Green = Color.FromArgb(126, 231, 135);
@@ -22,6 +24,8 @@ namespace RezaVoiceMixer
         public static readonly Color ControlBack = Color.FromArgb(42, 42, 51);
     }
 
+    // Rounded console card: charcoal gradient, thin gold-tinted edge,
+    // coloured accent line along the top (Stitch studio-console look).
     internal sealed class StripCard : Panel
     {
         public Color Accent = Theme.Gold;
@@ -32,13 +36,57 @@ namespace RezaVoiceMixer
             DoubleBuffered = true;
         }
 
+        internal static GraphicsPath Rounded(Rectangle rect, int radius)
+        {
+            var path = new GraphicsPath();
+            int d = radius * 2;
+            path.AddArc(rect.X, rect.Y, d, d, 180, 90);
+            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
+            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
+            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
-            base.OnPaint(e);
-            using (var edge = new Pen(Theme.CardEdge))
-                e.Graphics.DrawRectangle(edge, 0, 0, Width - 1, Height - 1);
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (var path = Rounded(rect, 10))
+            using (var fill = new LinearGradientBrush(rect, Theme.CardTop, Theme.Card, 90f))
+            {
+                g.FillPath(fill, path);
+                using (var edge = new Pen(Theme.CardEdge))
+                    g.DrawPath(edge, path);
+            }
             using (var brush = new SolidBrush(Accent))
-                e.Graphics.FillRectangle(brush, 0, 0, Width, 3);
+                g.FillRectangle(brush, 10, 0, Width - 20, 3);
+        }
+    }
+
+    // Wide section bar (top bar, hardware-out row, footer).
+    internal sealed class SectionPanel : Panel
+    {
+        public SectionPanel()
+        {
+            BackColor = Theme.Panel;
+            DoubleBuffered = true;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (var path = StripCard.Rounded(rect, 10))
+            using (var fill = new LinearGradientBrush(rect,
+                       Color.FromArgb(24, 24, 31), Theme.Panel, 90f))
+            {
+                g.FillPath(fill, path);
+                using (var edge = new Pen(Theme.CardEdge))
+                    g.DrawPath(edge, path);
+            }
         }
     }
 
@@ -143,7 +191,22 @@ namespace RezaVoiceMixer
                 using (var arc = new Pen(Accent, 3f))
                     g.DrawArc(arc, rect, startAngle, sweep);
 
-            using (var body = new SolidBrush(Color.FromArgb(32, 32, 40)))
+            using (var tickPen = new Pen(Color.FromArgb(92, 92, 106), 1.5f))
+            {
+                for (int i = 0; i <= 10; i++)
+                {
+                    double a = (135f + 27f * i) * Math.PI / 180.0;
+                    float tx = x + d / 2f, ty = y + d / 2f;
+                    g.DrawLine(tickPen,
+                        tx + (float)Math.Cos(a) * (d / 2f - 1),
+                        ty + (float)Math.Sin(a) * (d / 2f - 1),
+                        tx + (float)Math.Cos(a) * (d / 2f + 2),
+                        ty + (float)Math.Sin(a) * (d / 2f + 2));
+                }
+            }
+            using (var body = new LinearGradientBrush(
+                       new Rectangle(x + 5, y + 5, d - 10, d - 10),
+                       Color.FromArgb(58, 58, 70), Color.FromArgb(22, 22, 29), 90f))
                 g.FillEllipse(body, x + 5, y + 5, d - 10, d - 10);
             using (var rim = new Pen(Theme.CardEdge))
                 g.DrawEllipse(rim, x + 5, y + 5, d - 10, d - 10);
@@ -268,10 +331,14 @@ namespace RezaVoiceMixer
             float fraction = (float)value / Maximum;
             int handleY = TrackBottom - (int)((TrackBottom - TrackTop) * fraction);
             var handle = new Rectangle(cx - 17, handleY - 9, 34, 18);
-            using (var body = new SolidBrush(Color.FromArgb(38, 38, 48)))
-                g.FillRectangle(body, handle);
-            using (var rim = new Pen(Accent, 1.5f))
-                g.DrawRectangle(rim, handle);
+            using (var path = StripCard.Rounded(handle, 4))
+            using (var body = new LinearGradientBrush(handle,
+                       Color.FromArgb(66, 66, 80), Color.FromArgb(28, 28, 37), 90f))
+            {
+                g.FillPath(body, path);
+                using (var rim = new Pen(Accent, 1.5f))
+                    g.DrawPath(rim, path);
+            }
             using (var grip = new Pen(Accent, 2f))
                 g.DrawLine(grip, handle.Left + 4, handleY, handle.Right - 4, handleY);
 
@@ -279,8 +346,10 @@ namespace RezaVoiceMixer
             using (var brush = new SolidBrush(Theme.TextMain))
             {
                 var format = new StringFormat { Alignment = StringAlignment.Center };
-                g.DrawString(value.ToString(), font, brush,
-                    new RectangleF(0, Height - 20, Width, 16), format);
+                string db = value <= 0 ? "-inf dB"
+                    : (20 * Math.Log10(value / 100.0)).ToString("+0.0;-0.0;0.0") + " dB";
+                g.DrawString(db, font, brush,
+                    new RectangleF(-6, Height - 20, Width + 12, 16), format);
             }
         }
     }
@@ -289,6 +358,7 @@ namespace RezaVoiceMixer
     internal sealed class MeterControl : Control
     {
         private float level;
+        private float peakHold;
 
         public float Level
         {
@@ -296,6 +366,7 @@ namespace RezaVoiceMixer
             set
             {
                 float clamped = Math.Max(0f, Math.Min(1f, value));
+                peakHold = Math.Max(clamped, peakHold * 0.995f);
                 if (Math.Abs(clamped - level) < 0.005f) return;
                 level = clamped;
                 Invalidate();
@@ -326,6 +397,13 @@ namespace RezaVoiceMixer
                 if (i >= lit) color = Color.FromArgb(34, 34, 42);
                 using (var brush = new SolidBrush(color))
                     g.FillRectangle(brush, 0, y, Width, segHeight);
+            }
+            int peakSeg = (int)Math.Round(peakHold * segments) - 1;
+            if (peakSeg >= lit && peakSeg >= 0)
+            {
+                int y = Height - (peakSeg + 1) * segHeight - peakSeg * gap;
+                using (var brush = new SolidBrush(Theme.Gold))
+                    g.FillRectangle(brush, 0, y, Width, 2);
             }
         }
     }
@@ -376,6 +454,27 @@ namespace RezaVoiceMixer
             On = !on;
             base.OnClick(e);
         }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (var path = StripCard.Rounded(rect, 6))
+            {
+                Color top = on ? Accent : Color.FromArgb(52, 52, 64);
+                Color bottom = on ? Theme.GoldDim : Theme.ControlBack;
+                if (on && Accent == Theme.Red)
+                    bottom = Color.FromArgb(150, 60, 52);
+                using (var fill = new LinearGradientBrush(rect, top, bottom, 90f))
+                    g.FillPath(fill, path);
+                using (var edge = new Pen(on ? Accent : Theme.CardEdge))
+                    g.DrawPath(edge, path);
+            }
+            TextRenderer.DrawText(g, Text, Font, rect,
+                on ? Color.Black : Theme.TextMain,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        }
     }
 }
 
@@ -386,6 +485,7 @@ namespace RezaVoiceMixer
     internal sealed class CassettePanel : Panel
     {
         public bool Recording;
+        public float ReelAngle;
 
         public CassettePanel()
         {
@@ -398,12 +498,23 @@ namespace RezaVoiceMixer
             base.OnPaint(e);
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (var edge = new Pen(Theme.CardEdge))
-                g.DrawRectangle(edge, 0, 0, Width - 1, Height - 1);
+            var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+            using (var path = StripCard.Rounded(rect, 10))
+            using (var fill = new LinearGradientBrush(rect,
+                       Color.FromArgb(30, 30, 39), Theme.Card, 90f))
+            {
+                g.FillPath(fill, path);
+                using (var edge = new Pen(Theme.CardEdge))
+                    g.DrawPath(edge, path);
+            }
+            using (var window = new SolidBrush(Color.FromArgb(14, 14, 18)))
+            using (var wpath = StripCard.Rounded(
+                       new Rectangle(38, 20, Width - 76, 42), 8))
+                g.FillPath(window, wpath);
 
             int reelY = 26, reelD = 30;
-            DrawReel(g, 52, reelY, reelD);
-            DrawReel(g, Width - 52 - reelD, reelY, reelD);
+            DrawReel(g, 52, reelY, reelD, ReelAngle);
+            DrawReel(g, Width - 52 - reelD, reelY, reelD, ReelAngle);
             using (var tape = new Pen(Color.FromArgb(90, 70, 30), 3f))
                 g.DrawLine(tape, 52 + reelD / 2, reelY + reelD / 2,
                     Width - 52 - reelD / 2, reelY + reelD / 2);
@@ -412,7 +523,7 @@ namespace RezaVoiceMixer
                     g.FillEllipse(dot, Width / 2 - 5, 8, 10, 10);
         }
 
-        private static void DrawReel(Graphics g, int x, int y, int d)
+        private void DrawReel(Graphics g, int x, int y, int d, float angleOffset)
         {
             using (var body = new SolidBrush(Color.FromArgb(32, 32, 40)))
                 g.FillEllipse(body, x, y, d, d);
@@ -423,7 +534,7 @@ namespace RezaVoiceMixer
             {
                 for (int i = 0; i < 3; i++)
                 {
-                    double angle = i * Math.PI * 2 / 3;
+                    double angle = angleOffset + i * Math.PI * 2 / 3;
                     g.DrawLine(spoke, cx, cy,
                         cx + (float)Math.Cos(angle) * (d / 2 - 3),
                         cy + (float)Math.Sin(angle) * (d / 2 - 3));

@@ -8,10 +8,10 @@ using NAudio.CoreAudioApi;
 
 namespace RezaVoiceMixer
 {
-    // Potato-style console in black and gold: five hardware input
-    // strips and three virtual strips on the left, eight master buses
-    // (A1-A5 physical, B1-B3 virtual) on the right, cassette recorder
-    // and hardware-out selectors in the top bar.
+    // Studio console in black and gold (Stitch design): five hardware
+    // input strips and three virtual strips on the left, eight master
+    // buses (A1-A5 physical, B1-B3 virtual) on the right, cassette
+    // recorder and hardware-out selectors in the top bar.
     internal sealed class MainForm : Form
     {
         private const int Strips = 8;
@@ -36,6 +36,10 @@ namespace RezaVoiceMixer
 
         private Label subtitle, statusLabel, cableWarning, helpLabel, fileLabel;
         private Label engineLabel, hardwareOutLabel, cassetteLabel, languageLabel;
+        private Label hardwareGroupLabel, virtualGroupLabel, masterGroupLabel;
+        private Label counterLabel, footerLabel;
+        private string sceneName;
+        private DateTime recordStartedAt;
         private readonly Label[] stripHeaders = new Label[Strips];
         private readonly Label[] stripTitles = new Label[Strips];
         private readonly Label[] busTitles = new Label[Buses];
@@ -120,6 +124,15 @@ namespace RezaVoiceMixer
                     busLevels[i] = Math.Max(peak, busLevels[i] * 0.82f);
                     busMeters[i].Level = busLevels[i];
                 }
+                bool recording = engine.Buses != null &&
+                                 engine.Buses[AudioEngine.B2].Recording;
+                if (recording)
+                {
+                    var elapsed = DateTime.Now - recordStartedAt;
+                    counterLabel.Text = elapsed.ToString(@"hh\:mm\:ss") + "  •  WAV 48 kHz";
+                    cassette.ReelAngle += 0.35f;
+                    cassette.Invalidate();
+                }
             };
             meterTimer.Start();
 
@@ -134,38 +147,48 @@ namespace RezaVoiceMixer
 
         private void BuildUi()
         {
+            var topBar = new SectionPanel
+            {
+                Size = new Size(1908, 86),
+                Location = new Point(16, 8)
+            };
+            Controls.Add(topBar);
             var title = new Label
             {
                 Text = "REZA MIXER",
-                Font = new Font("Segoe UI", 22f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 24f, FontStyle.Bold),
                 ForeColor = Theme.Gold,
                 AutoSize = true,
-                Location = new Point(16, 4)
+                BackColor = Color.Transparent,
+                Location = new Point(18, 8)
             };
-            Controls.Add(title);
+            topBar.Controls.Add(title);
             subtitle = new Label
             {
                 ForeColor = Theme.TextDim,
+                Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 AutoSize = false,
-                Size = new Size(420, 34),
-                Location = new Point(18, 42)
+                Size = new Size(420, 22),
+                BackColor = Color.Transparent,
+                Location = new Point(20, 52)
             };
-            Controls.Add(subtitle);
+            topBar.Controls.Add(subtitle);
 
-            BuildCassette();
+            BuildCassette(topBar);
 
             engineLabel = new Label
             {
                 Font = new Font("Segoe UI", 10f, FontStyle.Bold),
                 ForeColor = Theme.TextDim,
                 AutoSize = true,
-                Location = new Point(1330, 10)
+                BackColor = Color.Transparent,
+                Location = new Point(1314, 8)
             };
-            Controls.Add(engineLabel);
-            menuButton = FlatButton(1330, 38, 90, 34);
+            topBar.Controls.Add(engineLabel);
+            menuButton = FlatButton(1314, 36, 90, 34);
             menuButton.Click += (sender, e) =>
                 menu.Show(menuButton, new Point(0, menuButton.Height));
-            Controls.Add(menuButton);
+            topBar.Controls.Add(menuButton);
             menu = new ContextMenuStrip { BackColor = Theme.Card, ForeColor = Theme.TextMain };
             menuSave = new ToolStripMenuItem();
             menuSave.Click += OnSavePreset;
@@ -182,14 +205,15 @@ namespace RezaVoiceMixer
             {
                 ForeColor = Theme.Gold,
                 AutoSize = true,
-                Location = new Point(1436, 46)
+                BackColor = Color.Transparent,
+                Location = new Point(1420, 44)
             };
-            Controls.Add(languageLabel);
+            topBar.Controls.Add(languageLabel);
             languageBox = new ComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Size = new Size(110, 28),
-                Location = new Point(1500, 40),
+                Location = new Point(1484, 38),
                 BackColor = Theme.Card,
                 ForeColor = Theme.TextMain,
                 FlatStyle = FlatStyle.Flat
@@ -202,13 +226,13 @@ namespace RezaVoiceMixer
                 ApplyLanguage();
                 CollectPreset().Save(Preset.SettingsPath);
             };
-            Controls.Add(languageBox);
+            topBar.Controls.Add(languageBox);
 
             startButton = new Button
             {
                 Font = new Font("Segoe UI", 16f, FontStyle.Bold),
-                Size = new Size(300, 64),
-                Location = new Point(1624, 8),
+                Size = new Size(284, 66),
+                Location = new Point(1610, 10),
                 BackColor = Theme.Gold,
                 ForeColor = Color.Black,
                 FlatStyle = FlatStyle.Flat,
@@ -216,21 +240,28 @@ namespace RezaVoiceMixer
             };
             startButton.FlatAppearance.BorderSize = 0;
             startButton.Click += (sender, e) => OnStartStop();
-            Controls.Add(startButton);
+            topBar.Controls.Add(startButton);
 
             // Hardware Out / bus device selectors row.
+            var outBar = new SectionPanel
+            {
+                Size = new Size(1908, 42),
+                Location = new Point(16, 100)
+            };
+            Controls.Add(outBar);
             hardwareOutLabel = new Label
             {
                 ForeColor = Theme.Gold,
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 AutoSize = false,
                 Size = new Size(150, 30),
-                Location = new Point(16, 96)
+                BackColor = Color.Transparent,
+                Location = new Point(12, 8)
             };
-            Controls.Add(hardwareOutLabel);
+            outBar.Controls.Add(hardwareOutLabel);
             for (int bus = 0; bus < Buses; bus++)
             {
-                int x = 170 + bus * 220;
+                int x = 166 + bus * 217;
                 busDeviceLabels[bus] = new Label
                 {
                     Text = BusNames[bus],
@@ -238,16 +269,20 @@ namespace RezaVoiceMixer
                     Font = new Font("Segoe UI", 10f, FontStyle.Bold),
                     AutoSize = false,
                     Size = new Size(32, 28),
-                    Location = new Point(x, 96)
+                    BackColor = Color.Transparent,
+                    Location = new Point(x, 9)
                 };
-                Controls.Add(busDeviceLabels[bus]);
+                outBar.Controls.Add(busDeviceLabels[bus]);
                 int captured = bus;
-                busDeviceBoxes[bus] = DeviceCombo(x + 34, 92, 178);
+                busDeviceBoxes[bus] = DeviceCombo(x + 34, 7, 176);
                 busDeviceBoxes[bus].SelectedIndexChanged += (sender, e) =>
                     OnBusDeviceChanged(captured);
-                Controls.Add(busDeviceBoxes[bus]);
+                outBar.Controls.Add(busDeviceBoxes[bus]);
             }
 
+            hardwareGroupLabel = GroupLabel(16, 782);
+            virtualGroupLabel = GroupLabel(806, 466);
+            masterGroupLabel = GroupLabel(1288, 636);
             for (int strip = 0; strip < Strips; strip++)
                 BuildStrip(strip);
             for (int bus = 0; bus < Buses; bus++)
@@ -269,16 +304,35 @@ namespace RezaVoiceMixer
             restartButton = FlatButton(774, 708, 200, 40);
             restartButton.Click += OnRestartEngine;
             Controls.Add(restartButton);
+            var footer = new SectionPanel
+            {
+                Size = new Size(1908, 30),
+                Location = new Point(16, 862)
+            };
+            Controls.Add(footer);
+            footerLabel = new Label
+            {
+                ForeColor = Theme.TextDim,
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                AutoSize = false,
+                Size = new Size(1500, 30),
+                BackColor = Color.Transparent,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Location = new Point(14, 0)
+            };
+            footer.Controls.Add(footerLabel);
             var credit = new Label
             {
                 Text = "by Samdsr0971",
-                ForeColor = Theme.TextDim,
+                ForeColor = Theme.Gold,
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
                 AutoSize = false,
                 Size = new Size(200, 30),
+                BackColor = Color.Transparent,
                 TextAlign = ContentAlignment.MiddleRight,
-                Location = new Point(1724, 714)
+                Location = new Point(1694, 0)
             };
-            Controls.Add(credit);
+            footer.Controls.Add(credit);
 
             cableWarning = new Label
             {
@@ -306,20 +360,20 @@ namespace RezaVoiceMixer
             {
                 ForeColor = Theme.TextDim,
                 AutoSize = false,
-                Size = new Size(1908, 76),
-                Location = new Point(16, 818)
+                Size = new Size(1908, 44),
+                Location = new Point(16, 816)
             };
             Controls.Add(helpLabel);
         }
 
-        private void BuildCassette()
+        private void BuildCassette(Control parent)
         {
             cassette = new CassettePanel
             {
-                Size = new Size(360, 78),
-                Location = new Point(880, 4)
+                Size = new Size(400, 78),
+                Location = new Point(864, 4)
             };
-            Controls.Add(cassette);
+            parent.Controls.Add(cassette);
             cassetteLabel = new Label
             {
                 ForeColor = Theme.TextDim,
@@ -327,16 +381,28 @@ namespace RezaVoiceMixer
                 AutoSize = false,
                 Size = new Size(200, 16),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Location = new Point(80, 2),
+                Location = new Point(100, 2),
                 BackColor = Color.Transparent
             };
             cassette.Controls.Add(cassetteLabel);
+            counterLabel = new Label
+            {
+                Text = "00:00:00  •  WAV 48 kHz",
+                ForeColor = Theme.Gold,
+                Font = new Font("Consolas", 10f, FontStyle.Bold),
+                AutoSize = false,
+                Size = new Size(200, 20),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Location = new Point(100, 20),
+                BackColor = Color.Transparent
+            };
+            cassette.Controls.Add(counterLabel);
             cassetteRecord = new Button
             {
                 Text = "●",
                 Font = new Font("Segoe UI", 12f, FontStyle.Bold),
                 Size = new Size(52, 30),
-                Location = new Point(104, 42),
+                Location = new Point(124, 46),
                 BackColor = Theme.ControlBack,
                 ForeColor = Theme.Red,
                 FlatStyle = FlatStyle.Flat,
@@ -345,9 +411,9 @@ namespace RezaVoiceMixer
             cassetteRecord.FlatAppearance.BorderColor = Theme.CardEdge;
             cassetteRecord.Click += OnRecord;
             cassette.Controls.Add(cassetteRecord);
-            cassettePlay = CassetteButton("▶", 162);
+            cassettePlay = CassetteButton("▶", 182);
             cassettePlay.Click += OnCassettePlay;
-            cassetteStop = CassetteButton("■", 220);
+            cassetteStop = CassetteButton("■", 240);
             cassetteStop.Click += (sender, e) =>
             {
                 engine.Player.Stop();
@@ -364,7 +430,7 @@ namespace RezaVoiceMixer
                 Text = text,
                 Font = new Font("Segoe UI", 11f, FontStyle.Bold),
                 Size = new Size(52, 30),
-                Location = new Point(x, 42),
+                Location = new Point(x, 46),
                 BackColor = Theme.ControlBack,
                 ForeColor = Theme.Gold,
                 FlatStyle = FlatStyle.Flat,
@@ -380,8 +446,8 @@ namespace RezaVoiceMixer
             var card = new StripCard
             {
                 Accent = StripAccents[strip],
-                Size = new Size(150, 560),
-                Location = new Point(16 + strip * 158, 136)
+                Size = new Size(150, 534),
+                Location = new Point(16 + strip * 158, 170)
             };
             Controls.Add(card);
 
@@ -454,14 +520,14 @@ namespace RezaVoiceMixer
             int faderY = chipY + 36;
             stripMeters[strip] = new MeterControl
             {
-                Size = new Size(13, strip == 6 ? 162 : 168),
+                Size = new Size(13, strip == 6 ? 118 : 146),
                 Location = new Point(48, faderY)
             };
             card.Controls.Add(stripMeters[strip]);
             stripFaders[strip] = new FaderControl
             {
                 Accent = StripAccents[strip],
-                Size = new Size(46, strip == 6 ? 162 : 168),
+                Size = new Size(46, strip == 6 ? 118 : 146),
                 Location = new Point(66, faderY)
             };
             stripFaders[strip].ValueChanged += (sender, e) => PushSettings();
@@ -474,7 +540,7 @@ namespace RezaVoiceMixer
                 {
                     Text = BusNames[bus],
                     Size = new Size(32, 26),
-                    Location = new Point(6 + (bus % 4) * 35, 486 + (bus / 4) * 30),
+                    Location = new Point(6 + (bus % 4) * 35, 466 + (bus / 4) * 30),
                     Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
                 };
                 button.Toggled += (sender, e) => PushSettings();
@@ -488,8 +554,8 @@ namespace RezaVoiceMixer
             var card = new StripCard
             {
                 Accent = bus >= 5 ? Theme.Gold : Theme.GoldDim,
-                Size = new Size(68, 560),
-                Location = new Point(1288 + bus * 76, 136)
+                Size = new Size(68, 534),
+                Location = new Point(1288 + bus * 76, 170)
             };
             Controls.Add(card);
 
@@ -520,13 +586,13 @@ namespace RezaVoiceMixer
 
             busMeters[bus] = new MeterControl
             {
-                Size = new Size(12, 168),
+                Size = new Size(12, 150),
                 Location = new Point(10, 282)
             };
             card.Controls.Add(busMeters[bus]);
             busFaders[bus] = new FaderControl
             {
-                Size = new Size(40, 168),
+                Size = new Size(40, 150),
                 Location = new Point(26, 282)
             };
             busFaders[bus].ValueChanged += (sender, e) => PushSettings();
@@ -536,7 +602,7 @@ namespace RezaVoiceMixer
             {
                 Accent = Theme.Red,
                 Size = new Size(56, 30),
-                Location = new Point(6, 486),
+                Location = new Point(6, 466),
                 Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
             };
             busMuteButtons[bus].Toggled += (sender, e) => PushSettings();
@@ -618,6 +684,21 @@ namespace RezaVoiceMixer
             };
             button.FlatAppearance.BorderColor = Theme.GoldDim;
             return button;
+        }
+
+        private Label GroupLabel(int x, int width)
+        {
+            var label = new Label
+            {
+                ForeColor = Theme.Gold,
+                Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+                AutoSize = false,
+                Size = new Size(width, 22),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Location = new Point(x, 146)
+            };
+            Controls.Add(label);
+            return label;
         }
 
         private static void OpenCableSite() =>
@@ -744,6 +825,10 @@ namespace RezaVoiceMixer
             languageLabel.Text = s.Language;
             hardwareOutLabel.Text = s.HardwareOutLabel;
             cassetteLabel.Text = s.Cassette;
+            hardwareGroupLabel.Text = s.HardwareInputs;
+            virtualGroupLabel.Text = s.VirtualInputs;
+            masterGroupLabel.Text = s.MasterBuses;
+            UpdateFooter();
 
             string[] headers =
             {
@@ -777,8 +862,8 @@ namespace RezaVoiceMixer
                     stripEqKnobs[strip, band].Invalidate();
                 if (strip < 5)
                 {
-                    gateKnobs[strip].Caption = fa ? "گیت" : "Gate";
-                    compKnobs[strip].Caption = fa ? "کمپ" : "Comp";
+                    gateKnobs[strip].Caption = fa ? "گیت" : "GATE";
+                    compKnobs[strip].Caption = fa ? "کمپ" : "COMP";
                     gateKnobs[strip].Invalidate();
                     compKnobs[strip].Invalidate();
                 }
@@ -985,6 +1070,7 @@ namespace RezaVoiceMixer
             if (recorder != null && recorder.Recording)
             {
                 recorder.StopRecording();
+                counterLabel.Text = "00:00:00  •  WAV 48 kHz";
                 SyncRecordButtons();
                 SetStatus(s.Stopped);
                 return;
@@ -1001,6 +1087,7 @@ namespace RezaVoiceMixer
                     try
                     {
                         recorder.StartRecording(dialog.FileName);
+                        recordStartedAt = DateTime.Now;
                         lastRecording = dialog.FileName;
                         SyncRecordButtons();
                         SetStatus(s.Recording);
@@ -1027,6 +1114,8 @@ namespace RezaVoiceMixer
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                 {
                     CollectPreset().Save(dialog.FileName);
+                    sceneName = Path.GetFileNameWithoutExtension(dialog.FileName);
+                    UpdateFooter();
                     SetStatus(s.PresetSaved);
                 }
             }
@@ -1042,6 +1131,8 @@ namespace RezaVoiceMixer
                     ApplyPreset(preset);
                     ApplyDeviceSelections(preset);
                     PushSettings();
+                    sceneName = Path.GetFileNameWithoutExtension(dialog.FileName);
+                    UpdateFooter();
                     SetStatus(s.PresetLoaded);
                 }
             }
@@ -1145,6 +1236,12 @@ namespace RezaVoiceMixer
             }
             int index = box.Items.IndexOf(name);
             if (index >= 0) box.SelectedIndex = index;
+        }
+
+        private void UpdateFooter()
+        {
+            footerLabel.Text = "48 kHz  •  Stereo  •  " + s.Scene + ": " +
+                               (sceneName ?? s.DefaultScene);
         }
 
         private void SetStatus(string text) => statusLabel.Text = text;

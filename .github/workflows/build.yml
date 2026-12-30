@@ -1,0 +1,53 @@
+name: Build and Publish Reza Voice Mixer v1.0.1
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish single-file EXE
+        shell: pwsh
+        run: |
+          dotnet publish RezaVoiceMixer.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -o publish
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item publish/RezaVoiceMixer.exe | Select-Object Name, Length
+
+      - name: Check the EXE carries the app name
+        shell: pwsh
+        run: |
+          $bytes = [IO.File]::ReadAllBytes("publish/RezaVoiceMixer.exe")
+          $text = [Text.Encoding]::Unicode.GetString($bytes)
+          if ($text -notmatch "Reza Voice Mixer") { throw "app name marker not found in EXE" }
+          if ($text -notmatch "Samdsr0971") { throw "credit marker not found in EXE" }
+          Write-Host "markers OK, size:" $bytes.Length
+
+      - name: Publish Release v1.0.1
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="Reza Voice Mixer v1.0.1 — صدای خودت + بازی + آهنگ توی دیسکورد"
+          if gh release view v1.0.1 >/dev/null 2>&1; then
+            gh release edit v1.0.1 --title "$TITLE" --notes-file RELEASE_NOTES.md --latest
+            gh release upload v1.0.1 publish/RezaVoiceMixer.exe --clobber
+          else
+            gh release create v1.0.1 publish/RezaVoiceMixer.exe \
+              --title "$TITLE" --notes-file RELEASE_NOTES.md --latest
+          fi
+          gh release view v1.0.1

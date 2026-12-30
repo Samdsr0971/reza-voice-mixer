@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>RezaVoiceMixer</AssemblyName>
+    <RootNamespace>RezaVoiceMixer</RootNamespace>
+    <Version>1.0.0</Version>
+    <AssemblyTitle>Reza Voice Mixer</AssemblyTitle>
+    <Product>Reza Voice Mixer</Product>
+    <Company>Samdsr0971</Company>
+    <Description>Mix microphone + game/music sound into Discord voice chat</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+</Project>

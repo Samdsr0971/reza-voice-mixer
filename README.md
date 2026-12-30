@@ -3,7 +3,7 @@
 Your voice + game + music, all together in Discord voice chat.
 صدای خودت + بازی + آهنگ، همه با هم توی ویس دیسکورد.
 
-Version 1.0.1 wears the studio-console design created in Google
+Version 1.1.0 wears the studio-console design created in Google
 Stitch (rounded black-and-gold cards, grouped Hardware / Virtual /
 Master sections, cassette recorder with live counter, dB readouts).
 
@@ -30,17 +30,24 @@ available from the Language selector (the choice is remembered).
 
 ## Setup
 
-1. Install [VB-CABLE](https://vb-audio.com/Cable/) from the official site
-   (run Setup as administrator) and restart the PC.
-2. Run `RezaVoiceMixer.exe` and press **START**. By default every strip
-   routes to **B1** (Discord); light up **A1** on a strip to also hear
-   it in your headset.
-3. Discord: **Settings > Voice & Video > Input Device = CABLE Output**.
-4. Keep Discord **Output Device** on your headset.
-5. Never set the Windows default output to CABLE Input, or it echoes.
-6. B2 is the recorder mix (no output device needed). B3 is a second
-   alt mix — pick a second cable device for it if you have one,
-   otherwise it just mixes silently for its meter/recorder use.
+Download **`RezaMixerSetup.exe`** from the Release — one file with
+everything inside: the mixer app and the official VB-CABLE driver
+package (donationware by VB-Audio, www.vb-cable.com, included as-is
+and unmodified; consider donating at https://vb-audio.com/Cable/).
+Press INSTALL, approve the admin prompt, click "Install Driver" in
+the VB-Audio window, restart Windows once. Shortcuts are created on
+the Desktop and Start Menu; the app lands in
+`%LOCALAPPDATA%\RezaVoiceMixer\`.
+
+Then run the mixer, press **START**, and in Discord set
+**Settings > Voice & Video > Input Device = CABLE Output**. Keep
+Discord **Output Device** on your headset, and never set the Windows
+default output to CABLE Input, or it echoes. By default every strip
+routes to **B1** (Discord); light up **A1** on a strip to also hear
+it in your headset. B2 is the recorder mix; B3 is a second alt mix.
+
+`RezaVoiceMixer.exe` in the Release is the portable mixer only, for
+PCs where VB-CABLE is already installed.
 
 ## Build
 

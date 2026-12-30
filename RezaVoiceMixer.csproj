@@ -9,7 +9,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>RezaVoiceMixer</AssemblyName>
     <RootNamespace>RezaVoiceMixer</RootNamespace>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <AssemblyTitle>Reza Voice Mixer</AssemblyTitle>
     <Product>Reza Voice Mixer</Product>
     <Company>Samdsr0971</Company>
@@ -18,6 +18,15 @@
 
   <ItemGroup>
     <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+  <!-- The installer lives in setup/ as its own project; keep its files
+       out of the mixer build. -->
+  <ItemGroup>
+    <Compile Remove="setup\**" />
+    <None Remove="setup\**" />
+    <Content Remove="setup\**" />
+    <EmbeddedResource Remove="setup\**" />
   </ItemGroup>
 
 </Project>

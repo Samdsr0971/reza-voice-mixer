@@ -1,34 +1,51 @@
-## Reza Voice Mixer v1.0.1
+## Reza Voice Mixer v1.1.0
 
 Your voice + game + music, all together in Discord voice chat.
 صدای خودت + بازی + آهنگ، همه با هم توی ویس دیسکورد.
 
-New in v1.0.1: the studio-console design made in Google Stitch —
-rounded black-and-gold cards, Hardware / Virtual / Master sections,
-cassette recorder with a live time counter, dB fader readouts and a
-scene footer. Same engine, same routing.
-جدید در نسخه ۱.۰.۱: ظاهر کنسول استودیویی طراحی‌شده با Google Stitch —
-کارت‌های مشکی‌طلایی، بخش‌های ورودی سخت‌افزاری/مجازی/خروجی اصلی،
-ضبط‌کننده کاستی با شمارنده زنده و نمایش dB روی فیدرها. موتور و
-مسیردهی همان قبلی است.
+### Download ONE file / فقط یک فایل دانلود کن
 
-Black-and-gold console: 8 input strips, 8 master buses.
-کنسول مشکی‌طلایی: هشت کانال ورودی، هشت خروجی اصلی.
+**`RezaMixerSetup.exe`** — that's all you need. It contains everything:
+the mixer app AND the VB-CABLE driver package inside the same file.
+Press INSTALL, approve the Windows admin prompt, click
+"Install Driver" in the VB-Audio window, restart Windows once, done.
+Shortcuts appear on the Desktop and Start Menu.
 
-English by default — switch to Persian from the Language selector at the top.
-زبان پیش‌فرض انگلیسیه؛ از بالای برنامه می‌تونی فارسیش کنی و انتخابت ذخیره می‌شه.
+**`RezaMixerSetup.exe`** — همین یکی کافیه. همه‌چیز داخل خودشه:
+هم برنامه میکسر، هم پکیج درایور VB-CABLE. دکمه نصب رو بزن، اجازه
+ادمین ویندوز رو تأیید کن، توی پنجره VB-Audio روی «Install Driver»
+کلیک کن، یک بار ری‌استارت کن، تمام. میانبر روی دسکتاپ و منوی
+استارت ساخته می‌شه.
 
-### Setup / راه‌اندازی
+`RezaVoiceMixer.exe` is the portable mixer only (no installer), for
+PCs where VB-CABLE is already installed.
+فایل `RezaVoiceMixer.exe` فقط خود میکسره (بدون نصب‌کننده)، برای
+سیستم‌هایی که VB-CABLE از قبل روشون نصبه.
 
-1. Install [VB-CABLE](https://vb-audio.com/Cable/) from the official site (run Setup as administrator) and restart the PC.
-   VB-CABLE رو از سایت رسمی نصب کن (Setup با Run as administrator) و سیستم رو ری‌استارت کن.
-2. Download `RezaVoiceMixer.exe` below, run it and press **START**.
-   فایل رو دانلود و اجرا کن و دکمه‌ی شروع رو بزن.
-3. Discord: **Settings > Voice & Video > Input Device = CABLE Output**.
-4. Keep Discord Output Device on your headset. Never set the Windows default output to CABLE Input, or it echoes.
-   خروجی دیسکورد همون هدست بمونه؛ خروجی پیش‌فرض ویندوز رو روی CABLE Input نذار.
-5. Every strip routes to **B1** (Discord) by default. Light **A1** on a strip to hear it in your headset too.
-   پیش‌فرض همه‌ی کانال‌ها روی B1 (دیسکورد) هستن؛ دکمه‌ی A1 هر کانال رو روشن کن تا توی هدستت هم شنیده بشه.
+VB-CABLE is donationware by VB-Audio (www.vb-cable.com); the official
+package is included as-is and unmodified. If it helps you, consider
+donating to VB-Audio: https://vb-audio.com/Cable/
+‏VB-CABLE نرم‌افزار حمایتی (donationware) از VB-Audio است
+(www.vb-cable.com)؛ پکیج رسمی بدون هیچ تغییری داخل نصب‌کننده آمده.
+اگه به کارت اومد، از VB-Audio حمایت مالی کن:
+https://vb-audio.com/Cable/
+
+### After install / بعد از نصب
+
+1. Open **Reza Voice Mixer** and press **START**.
+   برنامه رو باز کن و **START** رو بزن.
+2. Discord: **Settings > Voice & Video > Input Device = CABLE Output**.
+3. Keep Discord Output Device on your headset. Never set the Windows
+   default output to CABLE Input, or it echoes.
+   خروجی دیسکورد همون هدست بمونه؛ خروجی پیش‌فرض ویندوز رو روی
+   CABLE Input نذار.
+4. Every strip routes to **B1** (Discord) by default. Light **A1** on
+   a strip to hear it in your headset too.
+   پیش‌فرض همه‌ی کانال‌ها روی B1 (دیسکورد) هستن؛ دکمه‌ی A1 هر
+   کانال رو روشن کن تا توی هدستت هم شنیده بشه.
+
+English by default — switch to Persian from the Language selector.
+زبان پیش‌فرض انگلیسیه؛ از بالای برنامه می‌تونی فارسیش کنی.
 
 ### Features / امکانات
 

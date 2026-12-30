@@ -9,7 +9,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>RezaMixerSetup</AssemblyName>
     <RootNamespace>RezaMixerSetup</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
     <AssemblyTitle>Reza Voice Mixer Setup</AssemblyTitle>
     <Product>Reza Voice Mixer</Product>
     <Company>Samdsr0971</Company>

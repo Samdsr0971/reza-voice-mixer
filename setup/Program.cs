@@ -40,6 +40,7 @@ namespace RezaMixerSetup
         public SetupForm()
         {
             Text = "Reza Voice Mixer Setup";
+            try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             ClientSize = new Size(560, 470);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
